@@ -1,0 +1,777 @@
+<title>Método CRISOL</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,420;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=Caveat:wght@500;600&display=swap">
+<style>
+/* ===========================================================
+   Layout concept: a working "recipe card box" — six colored
+   index-card tabs (C·R·I·S·O·L) the reader flips through, each
+   holding the fill-in templates for that stage. Warm paper
+   surface, plum ink accent, rainbow stage colors borrowed from
+   the method's own acronym.
+   =========================================================== */
+:root{
+  --bg:#F1EEE6;
+  --surface:#FFFFFF;
+  --surface-2:#FBF8F1;
+  --ink:#231F1A;
+  --muted:#7C7265;
+  --line:#E2DACA;
+  --accent:#423876;
+  --accent-ink:#FFFFFF;
+  --ok:#3F7D57;
+  --warn:#B4552B;
+  --c-capturar:#C1442D;
+  --c-revelar:#C98A1C;
+  --c-interpretar:#4C7A3D;
+  --c-sintetizar:#2A6E86;
+  --c-orquestar:#3E4E9E;
+  --c-llevar:#7A4596;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#19160F; --surface:#231F18; --surface-2:#2A251D; --ink:#F1EADC;
+    --muted:#B8AC98; --line:#3A3326; --accent:#A295DB; --accent-ink:#19160F;
+    --ok:#7FCB9B; --warn:#E39468;
+    --c-capturar:#E27B61; --c-revelar:#E7B655; --c-interpretar:#8CBE79;
+    --c-sintetizar:#63B2CC; --c-orquestar:#8C97E3; --c-llevar:#BC8FD1;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#19160F; --surface:#231F18; --surface-2:#2A251D; --ink:#F1EADC;
+  --muted:#B8AC98; --line:#3A3326; --accent:#A295DB; --accent-ink:#19160F;
+  --ok:#7FCB9B; --warn:#E39468;
+  --c-capturar:#E27B61; --c-revelar:#E7B655; --c-interpretar:#8CBE79;
+  --c-sintetizar:#63B2CC; --c-orquestar:#8C97E3; --c-llevar:#BC8FD1;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Work Sans',system-ui,sans-serif;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif; text-wrap:balance; margin:0}
+::selection{background:var(--accent); color:var(--accent-ink)}
+
+.wrap{max-width:860px; margin:0 auto; padding-block:28px 64px}
+
+/* ---------- header ---------- */
+header{padding-block:4px 20px}
+.wordmark{display:flex; flex-wrap:wrap; gap:.08em; font-family:'Fraunces',serif; font-weight:700; font-size:clamp(34px,7vw,56px); line-height:1}
+.wordmark span{display:inline-block}
+.wordmark span:nth-child(1){color:var(--c-capturar)}
+.wordmark span:nth-child(2){color:var(--c-revelar)}
+.wordmark span:nth-child(3){color:var(--c-interpretar)}
+.wordmark span:nth-child(4){color:var(--c-sintetizar)}
+.wordmark span:nth-child(5){color:var(--c-orquestar)}
+.wordmark span:nth-child(6){color:var(--c-llevar)}
+.kicker{margin-top:6px; color:var(--muted); font-size:15px; max-width:52ch; line-height:1.5}
+.tagline{font-family:'Caveat',cursive; font-size:21px; color:var(--accent); margin-top:4px; display:inline-block; transform:rotate(-1deg)}
+
+.teamrow{display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; margin-top:22px}
+.teamfield{flex:1 1 220px; display:flex; flex-direction:column; gap:4px}
+.teamfield label{font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600}
+.teamfield input{font-family:'Fraunces',serif; font-size:19px; padding:9px 2px; border:none; border-bottom:2px solid var(--line); background:transparent; color:var(--ink)}
+.teamfield input:focus{outline:none; border-bottom-color:var(--accent)}
+
+.overall{flex:0 0 auto; display:flex; flex-direction:column; gap:4px; min-width:160px}
+.overall .lbl{font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600; display:flex; justify-content:space-between; gap:8px}
+.bar{height:7px; border-radius:99px; background:var(--line); overflow:hidden}
+.bar > i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .3s ease; width:0%}
+
+/* ---------- step nav ---------- */
+.steps{display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:26px; position:sticky; top:env(safe-area-inset-top,0px); z-index:5; background:var(--bg); padding-block:8px}
+.stepbtn{
+  border:1.5px solid var(--line); background:var(--surface); border-radius:12px; padding:9px 6px 8px;
+  display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer; font-family:inherit; color:var(--ink);
+  min-width:0;
+}
+.stepbtn .ltr{font-family:'Fraunces',serif; font-weight:700; font-size:19px; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff}
+.stepbtn:nth-child(1) .ltr{background:var(--c-capturar)}
+.stepbtn:nth-child(2) .ltr{background:var(--c-revelar)}
+.stepbtn:nth-child(3) .ltr{background:var(--c-interpretar)}
+.stepbtn:nth-child(4) .ltr{background:var(--c-sintetizar)}
+.stepbtn:nth-child(5) .ltr{background:var(--c-orquestar)}
+.stepbtn:nth-child(6) .ltr{background:var(--c-llevar)}
+.stepbtn .lbl{font-size:10.5px; letter-spacing:.03em; text-transform:uppercase; font-weight:600; color:var(--muted); text-align:center; line-height:1.2}
+.stepbtn .mini{width:100%; height:4px; border-radius:99px; background:var(--line); overflow:hidden}
+.stepbtn .mini > i{display:block; height:100%; width:0%; background:var(--muted)}
+.stepbtn[aria-current="true"]{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset}
+.stepbtn[aria-current="true"] .lbl{color:var(--ink)}
+.stepbtn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+/* ---------- panels & cards ---------- */
+.panel{margin-top:22px; display:flex; flex-direction:column; gap:18px}
+.stepintro{display:flex; gap:12px; align-items:flex-start}
+.stepintro .num{font-family:'Fraunces',serif; font-weight:700; font-size:40px; line-height:1; flex:0 0 auto}
+.stepintro h2{font-size:clamp(22px,4vw,28px)}
+.stepintro p{color:var(--muted); font-size:14.5px; margin-top:4px; max-width:56ch; line-height:1.55}
+
+.card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px clamp(16px,4vw,26px) 24px}
+.eyebrow{font-size:11.5px; letter-spacing:.09em; text-transform:uppercase; font-weight:700; color:var(--stepcolor,var(--accent))}
+.card h3{font-size:19px; margin-top:3px}
+.card .sub{color:var(--muted); font-size:13.5px; margin-top:4px; line-height:1.5; max-width:60ch}
+
+.rows{display:flex; flex-direction:column; gap:14px; margin-top:16px}
+.rowitem{border-top:1px solid var(--line); padding-top:12px}
+.rowitem:first-child{border-top:none; padding-top:0}
+.rowhead{display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:baseline}
+.rowhead .capa{font-weight:600; font-size:14.5px}
+.rowhead .q{color:var(--muted); font-size:13px; font-style:italic}
+
+.field{display:flex; flex-direction:column; gap:3px}
+.field label{font-size:12px; letter-spacing:.03em; text-transform:uppercase; color:var(--muted); font-weight:600}
+.hint{color:var(--muted); font-size:12.5px; margin:0}
+input[type=text].inp, textarea.inp{
+  width:100%; font-family:'Work Sans',sans-serif; font-size:15px; color:var(--ink);
+  background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:9px 11px; margin-top:4px;
+}
+textarea.inp{resize:vertical; min-height:64px; line-height:1.45}
+input[type=text].inp:focus, textarea.inp:focus{outline:none; border-color:var(--accent); background:var(--surface)}
+
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+.grid5{display:grid; grid-template-columns:repeat(5,1fr); gap:10px}
+@media (max-width:620px){ .grid3{grid-template-columns:1fr} .grid5{grid-template-columns:repeat(2,1fr)} }
+
+.chiprow{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+.chip{
+  border:1.5px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:99px;
+  padding:7px 14px; font-size:13.5px; font-weight:500; cursor:pointer; font-family:inherit;
+}
+.chip[aria-pressed="true"]{background:var(--stepcolor,var(--accent)); border-color:var(--stepcolor,var(--accent)); color:#fff}
+.chip:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+.pair{display:flex; gap:8px}
+.pair .chip{flex:1; text-align:center}
+
+.check2{display:flex; gap:18px; align-items:center; margin-top:6px}
+.check2 label{display:flex; align-items:center; gap:7px; font-size:13.5px; cursor:pointer}
+.check2 input[type=checkbox]{width:17px; height:17px; accent-color:var(--stepcolor,var(--accent))}
+
+.banco{display:flex; flex-direction:column; gap:8px}
+.banco .colname{font-size:12px; letter-spacing:.04em; text-transform:uppercase; font-weight:700; color:var(--stepcolor,var(--accent))}
+
+.formula{
+  margin-top:16px; text-align:center; font-family:'Fraunces',serif; font-style:italic; font-weight:500;
+  font-size:clamp(16px,3vw,21px); color:var(--ink); padding:14px; border:1.5px dashed var(--line); border-radius:12px;
+}
+.examples{margin-top:12px; display:flex; flex-direction:column; gap:6px}
+.examples li{font-family:'Caveat',cursive; font-size:19px; color:var(--muted); list-style:none; padding-left:18px; position:relative}
+.examples li::before{content:'—'; position:absolute; left:0; color:var(--stepcolor,var(--accent))}
+
+.note{font-family:'Caveat',cursive; font-size:20px; color:var(--accent); transform:rotate(-1deg); display:inline-block; margin:6px 0 0}
+
+.sketchwrap{margin-top:8px}
+canvas#sketch{width:100%; height:190px; display:block; touch-action:none; background:var(--surface-2); border:1.5px dashed var(--line); border-radius:12px}
+.sketchbar{display:flex; justify-content:space-between; align-items:center; margin-top:8px}
+.sketchbar .hint{margin:0}
+
+.btn{
+  border:1.5px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:10px;
+  padding:9px 15px; font-size:13.5px; font-weight:600; cursor:pointer; font-family:inherit;
+}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.btn[disabled]{opacity:.5; cursor:default}
+
+.validrow{display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center}
+.validrow .lbl{font-size:14.5px; max-width:60ch}
+
+.concept-box{margin-top:16px; background:var(--surface-2); border:1.5px solid var(--stepcolor,var(--accent)); border-radius:12px; padding:14px}
+.concept-box label{font-size:12px; letter-spacing:.04em; text-transform:uppercase; font-weight:700; color:var(--stepcolor,var(--accent))}
+
+.ladder{display:flex; flex-direction:column; margin-top:14px}
+.ladder .lstep{display:flex; align-items:center; gap:12px; padding-block:7px}
+.ladder .dot{width:10px; height:10px; border-radius:50%; flex:0 0 auto}
+.ladder .txt{font-family:'Fraunces',serif; font-size:15.5px}
+.ladder .arrow{color:var(--line); font-size:13px; padding-left:5px}
+
+.navend{display:flex; justify-content:space-between; gap:10px; margin-top:6px}
+
+.footerbar{margin-top:40px; border-top:1px solid var(--line); padding-top:18px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between}
+.footerbar .actions{display:flex; flex-wrap:wrap; gap:8px}
+.footnote{color:var(--muted); font-size:12px; max-width:40ch; line-height:1.5}
+.toast{font-size:12.5px; color:var(--ok); font-weight:600; min-height:16px}
+
+[hidden]{display:none!important}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <div class="wordmark">
+      <span>C</span><span>R</span><span>I</span><span>S</span><span>O</span><span>L</span>
+    </div>
+    <p class="kicker">Cuaderno de trabajo del método CRISOL — de la receta al concepto visual. Completa cada plantilla en orden; tus respuestas se guardan automáticamente en este navegador.</p>
+    <span class="tagline">Diferentes ingredientes, mejores historias.</span>
+
+    <div class="teamrow">
+      <div class="teamfield">
+        <label for="team">Equipo / integrantes</label>
+        <input type="text" id="team" data-save placeholder="Nombres del equipo">
+      </div>
+      <div class="teamfield">
+        <label for="dish">Receta de partida</label>
+        <input type="text" id="dish" data-save placeholder="¿Qué receta están trabajando?">
+      </div>
+      <div class="overall">
+        <span class="lbl"><span>Avance del cuaderno</span><span id="overallPct">0%</span></span>
+        <div class="bar"><i id="overallBar"></i></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="steps" id="stepsNav" aria-label="Fases del método CRISOL"></nav>
+
+  <main id="panels"></main>
+
+  <div class="footerbar">
+    <div class="actions">
+      <button class="btn primary" id="copyAll">Copiar resumen como texto</button>
+      <button class="btn" id="resetAll">Reiniciar cuaderno</button>
+    </div>
+    <span class="toast" id="toast" role="status" aria-live="polite"></span>
+  </div>
+  <p class="footnote">El resumen copiado incluye solo lo que has escrito; pégalo en tu documento de entrega. Reiniciar borra todas las respuestas de este cuaderno en este navegador y no se puede deshacer.</p>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var STORE_KEY = "crisol-workbook-v1";
+var state = {};
+try{
+  var raw = localStorage.getItem(STORE_KEY);
+  if(raw) state = JSON.parse(raw) || {};
+}catch(e){ state = {}; }
+
+var saveTimer = null;
+function persist(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  }, 250);
+}
+
+function slug(s){ return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,""); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+
+/* ---------- field builders (return HTML strings) ---------- */
+function textField(id,label,hint,placeholder){
+  var v = state[id] ? esc(state[id]) : "";
+  return '<div class="field"><label for="'+id+'">'+label+'</label>'+
+    (hint?'<p class="hint">'+hint+'</p>':'')+
+    '<input type="text" class="inp" id="'+id+'" data-save placeholder="'+(placeholder?esc(placeholder):"")+'" value="'+v+'"></div>';
+}
+function taField(id,label,hint,rows){
+  var v = state[id] ? esc(state[id]) : "";
+  return '<div class="field"><label for="'+id+'">'+label+'</label>'+
+    (hint?'<p class="hint">'+hint+'</p>':'')+
+    '<textarea class="inp" id="'+id+'" data-save rows="'+(rows||3)+'">'+v+'</textarea></div>';
+}
+function chip(id,label){
+  var on = !!state[id];
+  return '<button type="button" class="chip" id="'+id+'" data-chip aria-pressed="'+(on?"true":"false")+'">'+label+'</button>';
+}
+function pairChip(groupId, label, optA, optB){
+  var val = state[groupId] || "";
+  return '<div class="rowitem"><div class="validrow"><span class="lbl">'+label+'</span>'+
+    '<div class="pair" data-group="'+groupId+'">'+
+      '<button type="button" class="chip" data-chip-group="'+groupId+'" data-value="'+optA.v+'" aria-pressed="'+(val===optA.v?"true":"false")+'">'+optA.t+'</button>'+
+      '<button type="button" class="chip" data-chip-group="'+groupId+'" data-value="'+optB.v+'" aria-pressed="'+(val===optB.v?"true":"false")+'">'+optB.t+'</button>'+
+    '</div></div></div>';
+}
+function checkbox(id,label){
+  var on = !!state[id];
+  return '<label><input type="checkbox" id="'+id+'" data-check '+(on?"checked":"")+'>'+label+'</label>';
+}
+
+/* ====================================================================
+   STEP DEFINITIONS
+   ==================================================================== */
+var STEPS = [
+  {key:"capturar", letter:"C", title:"Capturar", color:"var(--c-capturar)", num:"1",
+   intro:"¿Qué contiene la historia? Reúne y analiza todo el material que te compartieron: la receta, el audio, las fotos."},
+  {key:"revelar", letter:"R", title:"Revelar", color:"var(--c-revelar)", num:"2",
+   intro:"¿Cuál es la verdadera historia? Descubre el núcleo narrativo detrás de la receta: ¿qué la hace única?"},
+  {key:"interpretar", letter:"I", title:"Interpretar", color:"var(--c-interpretar)", num:"3",
+   intro:"¿Qué metáfora visual puede representarla? Traduce la historia a símbolos, valores y metáforas."},
+  {key:"sintetizar", letter:"S", title:"Sintetizar", color:"var(--c-sintetizar)", num:"4",
+   intro:"Convierte la idea en una frase breve y potente, y valida que el concepto esté listo para avanzar."},
+  {key:"orquestar", letter:"O", title:"Orquestar", color:"var(--c-orquestar)", num:"5",
+   intro:"¿Cómo se traduce el concepto en diseño? Decide forma, color, tipografía, composición y recursos gráficos."},
+  {key:"llevar", letter:"L", title:"Llevar al sistema", color:"var(--c-llevar)", num:"6",
+   intro:"Convierte el concepto en una propuesta editorial: ¿qué cuenta el papel y qué cuenta la realidad aumentada?"}
+];
+
+var T1 = [
+  ["plato","Plato","¿Qué se prepara?"],
+  ["persona","Persona","¿Quién enseñó la receta?"],
+  ["lugar","Lugar","¿Dónde ocurre la historia?"],
+  ["momento","Momento","¿Cuándo se consume?"],
+  ["cultura","Cultura","¿Qué tradición representa?"],
+  ["memoria","Memoria","¿Qué recuerdo está asociado?"],
+  ["emocion","Emoción","¿Qué sentimiento provoca?"],
+  ["comunidad","Comunidad","¿Quiénes participan?"],
+  ["territorio","Territorio","¿Qué elementos del lugar aparecen?"]
+];
+
+var T2 = ["Familia","Tradición","Celebración","Migración","Comunidad","Identidad","Territorio","Cambio generacional","Nostalgia","Resiliencia"];
+
+var T3COLS = [["personas","Personas"],["objetos","Objetos"],["acciones","Acciones"],["lugares","Lugares"],["emociones","Emociones"]];
+
+var T6 = ["Representa la historia real","Representa la cultura","Evita estereotipos","Puede convertirse en sistema gráfico","Puede expandirse mediante RA","Tiene potencial visual","Es fácil de explicar"];
+
+var T7 = ["Concepto","Forma dominante","Colores","Tipografía","Composición","Fotografía","Ilustración","Texturas","Recursos gráficos"];
+
+var MOOD = ["cálido","familiar","artesanal","tradicional","festivo","contemporáneo","comunitario","diverso","experimental","nostálgico"];
+
+var T8 = ["Historia","Receta","Fotografías","Sonidos","Movimiento","Voz del protagonista","Territorio","Proceso de preparación"];
+
+var T9 = ["Historia","Emoción principal","Valor cultural","Metáfora visual","Concepto","Sistema gráfico","Experiencia RA"];
+
+var LADDER = [
+  ["Receta","var(--muted)"],["Historia","var(--c-capturar)"],["Emoción","var(--c-revelar)"],
+  ["Valor cultural","var(--c-interpretar)"],["Metáfora","var(--c-interpretar)"],["Concepto","var(--c-sintetizar)"],
+  ["Sistema visual","var(--c-orquestar)"],["Realidad aumentada","var(--c-llevar)"],["Experiencia intercultural","var(--accent)"]
+];
+
+/* ---------- build nav ---------- */
+var nav = document.getElementById("stepsNav");
+nav.innerHTML = STEPS.map(function(s,i){
+  return '<button type="button" class="stepbtn" data-step="'+i+'" aria-current="'+(i===0?"true":"false")+'">'+
+    '<span class="ltr">'+s.letter+'</span>'+
+    '<span class="lbl">'+s.title+'</span>'+
+    '<span class="mini"><i id="mini_'+i+'"></i></span>'+
+  '</button>';
+}).join("");
+
+/* ---------- build panels ---------- */
+var panels = document.getElementById("panels");
+var html = "";
+
+STEPS.forEach(function(s,i){
+  html += '<section class="panel" data-panel="'+i+'" style="--stepcolor:'+s.color+'" '+(i===0?"":"hidden")+'>';
+  html += '<div class="stepintro"><span class="num" style="color:'+s.color+'">'+s.num+'</span><div><h2>'+s.title+'</h2><p>'+s.intro+'</p></div></div>';
+
+  if(i===0){
+    html += '<div class="card"><p class="eyebrow">Tabla 1</p><h3>Ficha de descubrimiento intercultural</h3><p class="sub">Persona + Lugar + Memoria + Cultura</p><div class="rows">';
+    T1.forEach(function(r){
+      html += '<div class="rowitem"><div class="rowhead"><span class="capa">'+r[1]+'</span><span class="q">'+r[2]+'</span></div>'+
+        '<input type="text" class="inp" id="t1_'+r[0]+'" data-save value="'+(state["t1_"+r[0]]?esc(state["t1_"+r[0]]):"")+'" placeholder="Escribe aquí…"></div>';
+    });
+    html += '</div></div>';
+  }
+
+  if(i===1){
+    html += '<div class="card"><p class="eyebrow">Tabla 2</p><h3>Detective de historias</h3><p class="sub">Marca si el tema aparece y anota la evidencia que lo sostiene.</p><div class="rows">';
+    T2.forEach(function(t){
+      var sl = slug(t);
+      html += '<div class="rowitem"><div class="rowhead"><span class="capa">'+t+'</span>'+chip("t2_"+sl+"_aparece","¿Aparece?")+'</div>'+
+        '<input type="text" class="inp" id="t2_'+sl+'_evidencia" data-save value="'+(state["t2_"+sl+"_evidencia"]?esc(state["t2_"+sl+"_evidencia"]):"")+'" placeholder="Evidencia…"></div>';
+    });
+    html += '</div>'+
+      taField("t2_tema","La historia trata principalmente sobre:","Conclusión",2)+
+      taField("t2_noreceta","No trata solamente de una receta porque:","",2)+
+      '</div>';
+
+    html += '<div class="card"><p class="eyebrow">Tabla 3</p><h3>Extracción de palabras clave</h3><p class="sub">Banco conceptual — anota 4 palabras por columna.</p><div class="grid5">';
+    T3COLS.forEach(function(c){
+      html += '<div class="banco"><span class="colname">'+c[1]+'</span>';
+      for(var n=1;n<=4;n++){
+        var fid = "t3_"+c[0]+"_"+n;
+        html += '<input type="text" class="inp" id="'+fid+'" data-save value="'+(state[fid]?esc(state[fid]):"")+'">';
+      }
+      html += '</div>';
+    });
+    html += '</div>'+ taField("t3_top5","Selecciona las 5 palabras más importantes","",2) +'</div>';
+  }
+
+  if(i===2){
+    html += '<div class="card"><p class="eyebrow">Tabla 4</p><h3>Generador de metáforas visuales</h3><p class="sub">De la historia al símbolo — completa hasta 8 ideas.</p><div class="rows">';
+    for(var n=1;n<=8;n++){
+      html += '<div class="rowitem"><span class="capa">Idea '+n+'</span><div class="grid3" style="margin-top:6px">'+
+        textField("t4_r"+n+"_idea","Idea","")+
+        textField("t4_r"+n+"_representa","¿Qué representa?","")+
+        textField("t4_r"+n+"_metafora","Posible metáfora","")+
+      '</div></div>';
+    }
+    html += '</div>'+
+      '<div class="concept-box"><label>Mi metáfora principal</label><p class="note">Historia → Valor cultural → Metáfora</p><div class="grid3" style="margin-top:8px">'+
+      textField("t4_p_historia","Historia","")+
+      textField("t4_p_valor","Valor cultural","")+
+      textField("t4_p_metafora","Metáfora","")+
+      '</div></div></div>';
+  }
+
+  if(i===3){
+    html += '<div class="card"><p class="eyebrow">Tabla 5</p><h3>Construcción del concepto</h3><p class="sub">Método de frase conceptual.</p>'+
+      '<div class="field"><label>Dibuja aquí — elemento visual</label><div class="sketchwrap"><canvas id="sketch"></canvas>'+
+      '<div class="sketchbar"><p class="hint">Dibuja con el mouse o el dedo.</p><button type="button" class="btn" id="clearSketch">Borrar boceto</button></div></div></div>'+
+      '<div class="grid3" style="margin-top:14px">'+
+      textField("t5_elemento","Elemento visual (en palabras)","")+
+      textField("t5_accion","Acción","")+
+      textField("t5_significado","Significado","")+
+      '</div>'+
+      '<div class="formula">Elemento + Acción + Significado</div>'+
+      '<ul class="examples"><li>Hilos que unen generaciones.</li><li>Sabores que recorren territorios.</li><li>La memoria servida en la mesa.</li><li>Raíces que alimentan el presente.</li></ul>'+
+      '<div class="concept-box"><label for="t5_concepto">Mi concepto</label>'+
+      '<textarea class="inp" id="t5_concepto" data-save rows="2" style="margin-top:8px">'+(state.t5_concepto?esc(state.t5_concepto):"")+'</textarea></div>'+
+      '<p class="note">La receta es el punto de partida, no el final.</p></div>';
+
+    html += '<div class="card"><p class="eyebrow">Tabla 6</p><h3>Validación del concepto</h3><p class="sub">Responde con honestidad — es mejor ajustar ahora que al final.</p><div class="rows">';
+    T6.forEach(function(c,n){
+      html += pairChip("t6_r"+(n+1), c, {v:"si",t:"Sí"}, {v:"no",t:"No"});
+    });
+    html += '</div>'+ taField("t6_mejorar","Si alguna respuesta fue No: ¿qué debemos mejorar?","",2) +'</div>';
+  }
+
+  if(i===4){
+    html += '<div class="card"><p class="eyebrow">Tabla 7</p><h3>Traducción al sistema visual</h3><div class="rows">';
+    T7.forEach(function(e){
+      html += '<div class="rowitem">'+ textField("t7_"+slug(e), e, "") + '</div>';
+    });
+    html += '</div>'+
+      '<p class="eyebrow" style="margin-top:18px">Moodboard verbal</p><h3 style="font-size:16px">Mi diseño debería sentirse…</h3>'+
+      '<div class="chiprow">'+ MOOD.map(function(w){ return chip("t7_mood_"+slug(w), w); }).join("") +'</div>'+
+      '</div>';
+  }
+
+  if(i===5){
+    html += '<div class="card"><p class="eyebrow">Tabla 8</p><h3>Planificación de la experiencia RA</h3><p class="sub">¿Qué puede contar el papel y qué puede contar la RA?</p><div class="rows">';
+    T8.forEach(function(c){
+      var sl = slug(c);
+      html += '<div class="rowitem"><div class="validrow"><span class="capa">'+c+'</span>'+
+        '<div class="check2">'+ checkbox("t8_"+sl+"_impreso","Impreso") + checkbox("t8_"+sl+"_ra","RA") +'</div></div></div>';
+    });
+    html += '</div><p class="note">La RA no repite. La RA amplía.</p></div>';
+
+    html += '<div class="card"><p class="eyebrow">Tabla 9</p><h3>Mapa final del concepto</h3><div class="rows">';
+    T9.forEach(function(f){
+      html += '<div class="rowitem">'+ textField("t9_"+slug(f), f, "") + '</div>';
+    });
+    html += '</div></div>';
+
+    html += '<div class="card"><p class="eyebrow">Canvas resumido</p><h3>De la receta a la experiencia intercultural</h3><div class="ladder">';
+    LADDER.forEach(function(l,idx){
+      html += '<div class="lstep"><span class="dot" style="background:'+l[1]+'"></span><span class="txt">'+l[0]+'</span>'+(idx<LADDER.length-1?'<span class="arrow">↓</span>':'')+'</div>';
+    });
+    html += '</div><p class="note">Más que recetas, conversaciones que nos alimentan.</p><p class="note">Cocinar también es diseñar.</p></div>';
+  }
+
+  html += '<div class="navend">'+
+    (i>0?'<button type="button" class="btn" data-goto="'+(i-1)+'">← '+STEPS[i-1].title+'</button>':'<span></span>')+
+    (i<STEPS.length-1?'<button type="button" class="btn primary" data-goto="'+(i+1)+'">'+STEPS[i+1].title+' →</button>':'<span></span>')+
+  '</div>';
+
+  html += '</section>';
+});
+
+panels.innerHTML = html;
+
+/* ---------- step switching ---------- */
+function showStep(i){
+  document.querySelectorAll(".panel").forEach(function(p){ p.hidden = (p.getAttribute("data-panel") != i); });
+  document.querySelectorAll(".stepbtn").forEach(function(b,bi){ b.setAttribute("aria-current", bi===i ? "true":"false"); });
+  if(history.replaceState){ try{ history.replaceState(null,"","#paso-"+(i+1)); }catch(e){} }
+  window.scrollTo({top:0, behavior:"instant"});
+  if(i===3 && window.sizeCanvas){ requestAnimationFrame(function(){ requestAnimationFrame(window.sizeCanvas); }); }
+}
+nav.addEventListener("click", function(e){
+  var b = e.target.closest(".stepbtn"); if(!b) return;
+  showStep(parseInt(b.getAttribute("data-step"),10));
+});
+panels.addEventListener("click", function(e){
+  var b = e.target.closest("[data-goto]"); if(!b) return;
+  showStep(parseInt(b.getAttribute("data-goto"),10));
+});
+
+var initial = 0;
+var hashMatch = /^#paso-([1-6])$/.exec(location.hash);
+if(hashMatch) initial = parseInt(hashMatch[1],10)-1;
+showStep(initial);
+
+/* ---------- autosave: text/textarea ---------- */
+document.addEventListener("input", function(e){
+  var el = e.target;
+  if(el.matches && el.matches("[data-save]")){
+    state[el.id] = el.value;
+    persist();
+    if(el.id === "team" || el.id === "dish"){} // no progress impact
+    updateProgress();
+  }
+});
+
+/* ---------- chips (standalone booleans) ---------- */
+panels.addEventListener("click", function(e){
+  var c = e.target.closest("[data-chip]");
+  if(c){
+    var on = c.getAttribute("aria-pressed") === "true";
+    c.setAttribute("aria-pressed", on ? "false":"true");
+    state[c.id] = !on;
+    persist(); updateProgress();
+    return;
+  }
+  var g = e.target.closest("[data-chip-group]");
+  if(g){
+    var group = g.getAttribute("data-chip-group");
+    var val = g.getAttribute("data-value");
+    var wrap = g.closest('[data-group="'+group+'"]');
+    wrap.querySelectorAll("[data-chip-group]").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+    g.setAttribute("aria-pressed","true");
+    state[group] = val;
+    persist(); updateProgress();
+  }
+});
+
+/* ---------- checkboxes ---------- */
+document.addEventListener("change", function(e){
+  var el = e.target;
+  if(el.matches && el.matches("[data-check]")){
+    state[el.id] = el.checked;
+    persist(); updateProgress();
+  }
+});
+
+/* ---------- team/dish header restore ---------- */
+document.getElementById("team").value = state.team || "";
+document.getElementById("dish").value = state.dish || "";
+
+/* ---------- progress ---------- */
+var TEXT_FIELD_IDS_BY_STEP = [
+  T1.map(function(r){return "t1_"+r[0];}),
+  T2.map(function(t){return "t2_"+slug(t)+"_evidencia";}).concat(["t2_tema","t2_noreceta"]).concat(
+    T3COLS.reduce(function(a,c){ for(var n=1;n<=4;n++) a.push("t3_"+c[0]+"_"+n); return a; },[])
+  ).concat(["t3_top5"]),
+  (function(){ var a=[]; for(var n=1;n<=8;n++){ a.push("t4_r"+n+"_idea","t4_r"+n+"_representa","t4_r"+n+"_metafora"); } a.push("t4_p_historia","t4_p_valor","t4_p_metafora"); return a; })(),
+  ["t5_elemento","t5_accion","t5_significado","t5_concepto"].concat([1,2,3,4,5,6,7].map(function(n){return "t6_r"+n;})),
+  T7.map(function(e){return "t7_"+slug(e);}),
+  T9.map(function(f){return "t9_"+slug(f);})
+];
+
+function updateProgress(){
+  var totalAll=0, filledAll=0;
+  TEXT_FIELD_IDS_BY_STEP.forEach(function(ids,i){
+    var filled=0;
+    ids.forEach(function(id){
+      var v = state[id];
+      var has = (typeof v === "string") ? v.trim().length>0 : !!v;
+      if(has) filled++;
+    });
+    var pct = ids.length ? Math.round(100*filled/ids.length) : 0;
+    var mini = document.getElementById("mini_"+i);
+    if(mini) mini.style.width = pct+"%";
+    totalAll += ids.length; filledAll += filled;
+  });
+  var overall = totalAll ? Math.round(100*filledAll/totalAll) : 0;
+  document.getElementById("overallBar").style.width = overall+"%";
+  document.getElementById("overallPct").textContent = overall+"%";
+}
+updateProgress();
+
+/* ---------- sketch canvas ---------- */
+var canvas = document.getElementById("sketch");
+var ctx = canvas.getContext("2d");
+var canvasReady = false;
+var pendingRestore = !!state.t5_sketch;
+var lastCanvasCssW = 0;
+
+function sizeCanvas(){
+  var rect = canvas.getBoundingClientRect();
+  var cssW = rect.width;
+  if(!cssW){
+    // panel still hidden/not laid out yet — fall back to the always-visible
+    // page wrapper's width minus the card's own padding, so drawing works
+    // even if this runs before the tab is shown.
+    var wrap = document.querySelector(".wrap");
+    var wrapW = wrap ? wrap.clientWidth : 820;
+    cssW = Math.max(240, wrapW - 60);
+  }
+  if(Math.abs(cssW - lastCanvasCssW) < 1 && canvasReady && !pendingRestore) return;
+  lastCanvasCssW = cssW;
+
+  var dpr = window.devicePixelRatio || 1;
+  var prevImg = null;
+  try{ if(canvasReady) prevImg = canvas.toDataURL(); }catch(e){}
+
+  canvas.width = Math.max(1, Math.round(cssW*dpr));
+  canvas.height = Math.max(1, Math.round(190*dpr));
+  canvas.style.width = cssW+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.lineWidth = 2.2; ctx.lineCap="round"; ctx.lineJoin="round";
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#231F1A";
+
+  if(pendingRestore && state.t5_sketch){
+    var saved = new Image();
+    saved.onload = function(){ ctx.drawImage(saved,0,0,cssW,190); };
+    saved.src = state.t5_sketch;
+    pendingRestore = false;
+  } else if(prevImg){
+    var img = new Image();
+    img.onload = function(){ ctx.drawImage(img,0,0,cssW,190); };
+    img.src = prevImg;
+  }
+  canvasReady = true;
+}
+window.sizeCanvas = sizeCanvas;
+sizeCanvas();
+
+var drawing=false, last=null;
+function pos(e){
+  var r = canvas.getBoundingClientRect();
+  return {x: e.clientX-r.left, y: e.clientY-r.top};
+}
+function start(e){ drawing=true; last=pos(e); try{ canvas.setPointerCapture(e.pointerId); }catch(err){} e.preventDefault(); }
+function move(e){
+  if(!drawing) return;
+  var p = pos(e);
+  ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke();
+  last=p; e.preventDefault();
+}
+function end(e){
+  if(!drawing) return;
+  drawing=false;
+  try{ state.t5_sketch = canvas.toDataURL("image/png"); persist(); }catch(e){}
+}
+canvas.addEventListener("pointerdown", start);
+canvas.addEventListener("pointermove", move);
+canvas.addEventListener("pointerup", end);
+canvas.addEventListener("pointercancel", end);
+window.addEventListener("pointerup", end);
+
+document.getElementById("clearSketch").addEventListener("click", function(){
+  var r = canvas.getBoundingClientRect();
+  var w = r.width || lastCanvasCssW || 240;
+  ctx.clearRect(0,0,w,190);
+  delete state.t5_sketch;
+  persist();
+});
+
+window.addEventListener("resize", function(){
+  var panel3 = document.querySelector('.panel[data-panel="3"]');
+  if(panel3 && !panel3.hidden) sizeCanvas();
+});
+
+/* ---------- toast ---------- */
+var toastTimer=null;
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.textContent=""; }, 3200);
+}
+
+/* ---------- copy summary ---------- */
+function labelFor(id){
+  var map = {};
+  T1.forEach(function(r){ map["t1_"+r[0]] = r[1]+" — "+r[2]; });
+  T2.forEach(function(t){ map["t2_"+slug(t)+"_evidencia"] = t+" — evidencia"; });
+  T3COLS.forEach(function(c){ for(var n=1;n<=4;n++) map["t3_"+c[0]+"_"+n] = c[1]+" "+n; });
+  for(var n=1;n<=8;n++){ map["t4_r"+n+"_idea"]="Idea "+n; map["t4_r"+n+"_representa"]="Idea "+n+" — qué representa"; map["t4_r"+n+"_metafora"]="Idea "+n+" — metáfora"; }
+  T7.forEach(function(e){ map["t7_"+slug(e)] = e; });
+  T9.forEach(function(f){ map["t9_"+slug(f)] = f; });
+  return map[id] || id;
+}
+
+function buildSummary(){
+  var lines = [];
+  lines.push("MÉTODO CRISOL — Resumen del cuaderno");
+  lines.push("Equipo: "+(state.team||"—"));
+  lines.push("Receta de partida: "+(state.dish||"—"));
+  lines.push("");
+
+  lines.push("1. CAPTURAR — Ficha de descubrimiento intercultural");
+  T1.forEach(function(r){ var v=state["t1_"+r[0]]; if(v) lines.push("- "+r[1]+" ("+r[2]+"): "+v); });
+  lines.push("");
+
+  lines.push("2. REVELAR — Detective de historias");
+  T2.forEach(function(t){ var sl=slug(t); if(state["t2_"+sl+"_aparece"] || state["t2_"+sl+"_evidencia"]){
+    lines.push("- "+t+": "+(state["t2_"+sl+"_aparece"]?"Sí aparece":"")+(state["t2_"+sl+"_evidencia"]?" — "+state["t2_"+sl+"_evidencia"]:"")); } });
+  if(state.t2_tema) lines.push("La historia trata principalmente sobre: "+state.t2_tema);
+  if(state.t2_noreceta) lines.push("No trata solamente de una receta porque: "+state.t2_noreceta);
+  lines.push("");
+  lines.push("Banco conceptual:");
+  T3COLS.forEach(function(c){
+    var vals=[]; for(var n=1;n<=4;n++){ var v=state["t3_"+c[0]+"_"+n]; if(v) vals.push(v); }
+    if(vals.length) lines.push("- "+c[1]+": "+vals.join(", "));
+  });
+  if(state.t3_top5) lines.push("5 palabras clave: "+state.t3_top5);
+  lines.push("");
+
+  lines.push("3. INTERPRETAR — Generador de metáforas visuales");
+  for(var n=1;n<=8;n++){
+    var idea=state["t4_r"+n+"_idea"], rep=state["t4_r"+n+"_representa"], met=state["t4_r"+n+"_metafora"];
+    if(idea||rep||met) lines.push("- "+(idea||"(idea "+n+")")+(rep?" → representa: "+rep:"")+(met?" → metáfora: "+met:""));
+  }
+  if(state.t4_p_historia||state.t4_p_valor||state.t4_p_metafora){
+    lines.push("Metáfora principal: "+(state.t4_p_historia||"—")+" → "+(state.t4_p_valor||"—")+" → "+(state.t4_p_metafora||"—"));
+  }
+  lines.push("");
+
+  lines.push("4. SINTETIZAR — Construcción y validación del concepto");
+  if(state.t5_elemento||state.t5_accion||state.t5_significado) lines.push("Elemento + Acción + Significado: "+(state.t5_elemento||"—")+" + "+(state.t5_accion||"—")+" + "+(state.t5_significado||"—"));
+  if(state.t5_concepto) lines.push("Mi concepto: "+state.t5_concepto);
+  T6.forEach(function(c,i){ var v=state["t6_r"+(i+1)]; if(v) lines.push("- "+c+": "+(v==="si"?"Sí":"No")); });
+  if(state.t6_mejorar) lines.push("A mejorar: "+state.t6_mejorar);
+  lines.push("");
+
+  lines.push("5. ORQUESTAR — Traducción al sistema visual");
+  T7.forEach(function(e){ var v=state["t7_"+slug(e)]; if(v) lines.push("- "+e+": "+v); });
+  var moods = MOOD.filter(function(w){ return state["t7_mood_"+slug(w)]; });
+  if(moods.length) lines.push("Moodboard: "+moods.join(", "));
+  lines.push("");
+
+  lines.push("6. LLEVAR AL SISTEMA — RA y mapa final");
+  T8.forEach(function(c){ var sl=slug(c); var imp=state["t8_"+sl+"_impreso"], ra=state["t8_"+sl+"_ra"];
+    if(imp||ra) lines.push("- "+c+": "+[imp?"Impreso":null, ra?"RA":null].filter(Boolean).join(" + ")); });
+  T9.forEach(function(f){ var v=state["t9_"+slug(f)]; if(v) lines.push("- "+f+": "+v); });
+
+  return lines.join("\n");
+}
+
+document.getElementById("copyAll").addEventListener("click", function(){
+  var text = buildSummary();
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ document.execCommand("copy"); toast("Resumen copiado."); }catch(e){ toast("No se pudo copiar automáticamente."); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast("Resumen copiado al portapapeles."); }).catch(fallback);
+  } else { fallback(); }
+});
+
+/* ---------- reset ---------- */
+var resetBtn = document.getElementById("resetAll");
+var resetArmed = false;
+resetBtn.addEventListener("click", function(){
+  if(!resetArmed){
+    resetArmed = true;
+    resetBtn.textContent = "¿Seguro? Toca de nuevo";
+    toast("Esto borrará todas las respuestas.");
+    setTimeout(function(){ resetArmed=false; resetBtn.textContent="Reiniciar cuaderno"; }, 4000);
+    return;
+  }
+  state = {};
+  try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+  resetBtn.textContent = "Reiniciar cuaderno";
+  resetArmed = false;
+  location.hash = "";
+  location.reload();
+});
+
+})();
+</script>
